@@ -1,41 +1,49 @@
 <?php
 /**
  * Plugin Name: ISA - Filtro de Enrutamiento Administrativo
- * Description: Corrige la discrepancia de URLs entre el sitio público y el dominio técnico del administrador (uploads, contenido, sitemaps XML, robots.txt y URLs canónicas). Los dominios se configuran con las constantes ISA_PUBLIC_HOST e ISA_ADMIN_HOST.
- * Version:     1.1.0
+ * Description: Corrige la discrepancia de URLs entre el sitio público (nombre-del-sitio.com) y el dominio técnico del administrador (hi-w.nombre-del-sitio.com): uploads, contenido, sitemaps XML, robots.txt y URLs canónicas. Los dominios se calculan solos a partir del dominio del sitio.
+ * Version:     1.2.0
  * Author:      Alex Monroy, Luisa Fernanda Castaño Roman
  * Author URI:  https://alexmonroy.com
  * License:     GPL-2.0-or-later
- *
- * Configuración (en wp-config.php o como variables de entorno del pod en AKS):
- *
- *   define( 'ISA_PUBLIC_HOST', 'hi-hubisa.com' );      // Dominio que ven los visitantes y Search Console
- *   define( 'ISA_ADMIN_HOST',  'hi-w.hi-hubisa.com' ); // Dominio técnico del administrador
- *
- * Si alguna de las dos no está definida, el plugin no hace nada.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Prefijo del subdominio técnico del administrador. */
+const ISA_ADMIN_PREFIX = 'hi-w.';
+
 /**
- * Lee un valor de configuración: primero la constante PHP, luego la variable de entorno.
+ * Dominio del sitio sin el prefijo técnico.
+ *
+ * Toma el dominio configurado en WordPress (opción "home") y le quita "hi-w." si lo tiene,
+ * así funciona igual si el sitio está configurado con el dominio público o con el del admin:
+ *   hi-hubisa.com      -> hi-hubisa.com
+ *   hi-w.hi-hubisa.com -> hi-hubisa.com
  */
-function isa_routing_config( $name ) {
-	if ( defined( $name ) && constant( $name ) ) {
-		return (string) constant( $name );
+function isa_get_site_host() {
+	$host = strtolower( (string) wp_parse_url( get_option( 'home' ), PHP_URL_HOST ) );
+	if ( 0 === strpos( $host, ISA_ADMIN_PREFIX ) ) {
+		$host = substr( $host, strlen( ISA_ADMIN_PREFIX ) );
 	}
-	$env = getenv( $name );
-	return $env ? (string) $env : '';
+	return $host;
 }
 
-if ( ! defined( 'ISA_PUBLIC_HOST' ) ) {
-	define( 'ISA_PUBLIC_HOST', isa_routing_config( 'ISA_PUBLIC_HOST' ) );
+/** Dominio público: nombre-del-sitio.com */
+function isa_get_public_host() {
+	return isa_get_site_host();
 }
-if ( ! defined( 'ISA_ADMIN_HOST' ) ) {
-	define( 'ISA_ADMIN_HOST', isa_routing_config( 'ISA_ADMIN_HOST' ) );
+
+/** Dominio del administrador: hi-w.nombre-del-sitio.com */
+function isa_get_admin_host() {
+	$site = isa_get_site_host();
+	return '' === $site ? '' : ISA_ADMIN_PREFIX . $site;
 }
+
+define( 'ISA_PUBLIC_HOST', isa_get_public_host() );
+define( 'ISA_ADMIN_HOST', isa_get_admin_host() );
 
 /**
  * Reemplaza el dominio técnico por el público en un string.
@@ -48,17 +56,8 @@ function isa_to_public_host( $value ) {
 	return str_replace( ISA_ADMIN_HOST, ISA_PUBLIC_HOST, $value );
 }
 
-// Sin configuración no hay nada que hacer: avisamos en el admin y salimos.
-if ( '' === ISA_PUBLIC_HOST || '' === ISA_ADMIN_HOST || ISA_PUBLIC_HOST === ISA_ADMIN_HOST ) {
-	add_action(
-		'admin_notices',
-		function () {
-			if ( ! current_user_can( 'manage_options' ) ) {
-				return;
-			}
-			echo '<div class="notice notice-warning"><p><strong>ISA Enrutamiento:</strong> define <code>ISA_PUBLIC_HOST</code> e <code>ISA_ADMIN_HOST</code> en wp-config.php o como variables de entorno para activar la corrección de URLs.</p></div>';
-		}
-	);
+// Si no se pudo leer el dominio del sitio, no hacemos nada.
+if ( '' === ISA_PUBLIC_HOST ) {
 	return;
 }
 

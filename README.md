@@ -12,40 +12,16 @@ Es un **mu-plugin** (must-use): WordPress lo carga siempre y no se puede desacti
 
 ## Configuración por sitio
 
-El plugin no tiene dominios escritos en el código. Cada sitio define dos valores, ya sea como constantes en `wp-config.php` o como variables de entorno del pod en AKS (la constante tiene prioridad):
+No hay que configurar nada. El plugin lee el dominio del sitio desde WordPress (opción `home`) y arma los dos dominios:
 
-| Nombre | Descripción |
+| Función | Resultado |
 |---|---|
-| `ISA_PUBLIC_HOST` | Dominio que ven los visitantes y que está registrado en Search Console. |
-| `ISA_ADMIN_HOST` | Dominio técnico desde el que se administra WordPress. |
+| `isa_get_public_host()` | `nombre-del-sitio.com` |
+| `isa_get_admin_host()` | `hi-w.nombre-del-sitio.com` |
 
-Si falta alguno de los dos, el plugin no modifica nada y muestra un aviso en el escritorio.
+Da igual si el sitio está configurado con el dominio público o con el del admin: `hi-hubisa.com` y `hi-w.hi-hubisa.com` producen el mismo resultado (público `hi-hubisa.com`, admin `hi-w.hi-hubisa.com`). El prefijo `hi-w.` está en la constante `ISA_ADMIN_PREFIX` dentro del plugin.
 
-### Ejemplos
-
-**Producción – hi-hubisa.com**
-
-```php
-define( 'ISA_PUBLIC_HOST', 'hi-hubisa.com' );
-define( 'ISA_ADMIN_HOST',  'hi-w.hi-hubisa.com' );
-```
-
-**Pruebas – aplicaciones-test.isa.co**
-
-```php
-define( 'ISA_PUBLIC_HOST', 'hi.aplicaciones-test.isa.co' );
-define( 'ISA_ADMIN_HOST',  'hi-w.aplicaciones-test.isa.co' );
-```
-
-**Como variables de entorno (Deployment de Kubernetes)**
-
-```yaml
-env:
-  - name: ISA_PUBLIC_HOST
-    value: "hi-hubisa.com"
-  - name: ISA_ADMIN_HOST
-    value: "hi-w.hi-hubisa.com"
-```
+> **Ambiente de pruebas:** `hi-w.aplicaciones-test.isa.co` / `hi.aplicaciones-test.isa.co` no sigue el patrón `nombre-del-sitio.com` → `hi-w.nombre-del-sitio.com`, así que este plugin no corrige ese ambiente.
 
 ## Qué corrige
 
