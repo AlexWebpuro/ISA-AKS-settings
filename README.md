@@ -6,9 +6,21 @@ The common settings for all sites in AKS.
 
 | Archivo | Qué hace |
 |---|---|
-| `wp-content/mu-plugins/isa-url-routing.php` | Filtro de enrutamiento: corrige las URLs del dominio técnico del administrador (`hi-w…`) para que el sitio público, los sitemaps XML, `robots.txt` y las URLs canónicas usen siempre el dominio público. |
+| `isa-url-routing/` | Filtro de enrutamiento: corrige las URLs del dominio técnico del administrador (`hi-w…`) para que el sitio público, los sitemaps XML, `robots.txt` y las URLs canónicas usen siempre el dominio público. |
 
-Es un **mu-plugin** (must-use): WordPress lo carga siempre y no se puede desactivar desde el admin. Basta con copiar el archivo a `wp-content/mu-plugins/` de cada sitio.
+## Instalación desde el panel de WordPress
+
+1. Comprime la carpeta `isa-url-routing/` en `isa-url-routing.zip` (el .zip debe contener la carpeta, no solo los archivos).
+2. En WordPress: **Plugins → Añadir nuevo → Subir plugin**, selecciona el `.zip` y pulsa **Instalar ahora**.
+3. Activa el plugin.
+
+Para actualizarlo, sube el `.zip` nuevo de la misma forma y elige **Reemplazar la instalada con la subida**.
+
+Desde la raíz del repo:
+
+```bash
+zip -r isa-url-routing.zip isa-url-routing
+```
 
 ## Configuración por sitio
 
@@ -21,7 +33,15 @@ No hay que configurar nada. El plugin lee el dominio del sitio desde WordPress (
 
 Da igual si el sitio está configurado con el dominio público o con el del admin: `hi-hubisa.com` y `hi-w.hi-hubisa.com` producen el mismo resultado (público `hi-hubisa.com`, admin `hi-w.hi-hubisa.com`). El prefijo `hi-w.` está en la constante `ISA_ADMIN_PREFIX` dentro del plugin.
 
-> **Ambiente de pruebas:** `hi-w.aplicaciones-test.isa.co` / `hi.aplicaciones-test.isa.co` no sigue el patrón `nombre-del-sitio.com` → `hi-w.nombre-del-sitio.com`, así que este plugin no corrige ese ambiente.
+### Sitios que no siguen el patrón (staging)
+
+Staging usa `hi-w.aplicaciones-test.isa.co` para el admin y `hi.aplicaciones-test.isa.co` para el público. Ahí se indica solo el dominio público, en `wp-config.php` (antes de `/* That's all, stop editing! */`) o como variable de entorno del pod:
+
+```php
+define( 'ISA_PUBLIC_HOST', 'hi.aplicaciones-test.isa.co' );
+```
+
+El dominio del admin sigue saliendo de la URL del sitio (`hi-w.aplicaciones-test.isa.co`).
 
 ## Qué corrige
 
