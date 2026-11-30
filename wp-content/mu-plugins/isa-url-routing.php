@@ -31,8 +31,21 @@ function isa_get_site_host() {
 	return $host;
 }
 
-/** Dominio público: nombre-del-sitio.com */
+/**
+ * Dominio público: nombre-del-sitio.com
+ *
+ * Excepción para sitios que no siguen el patrón (p. ej. staging, cuyo público es
+ * hi.aplicaciones-test.isa.co): definir ISA_PUBLIC_HOST en wp-config.php o como
+ * variable de entorno del pod. En los demás sitios no hay que definir nada.
+ */
 function isa_get_public_host() {
+	if ( defined( 'ISA_PUBLIC_HOST' ) && ISA_PUBLIC_HOST ) {
+		return strtolower( (string) ISA_PUBLIC_HOST );
+	}
+	$env = getenv( 'ISA_PUBLIC_HOST' );
+	if ( $env ) {
+		return strtolower( (string) $env );
+	}
 	return isa_get_site_host();
 }
 
@@ -42,7 +55,9 @@ function isa_get_admin_host() {
 	return '' === $site ? '' : ISA_ADMIN_PREFIX . $site;
 }
 
-define( 'ISA_PUBLIC_HOST', isa_get_public_host() );
+if ( ! defined( 'ISA_PUBLIC_HOST' ) ) {
+	define( 'ISA_PUBLIC_HOST', isa_get_public_host() );
+}
 define( 'ISA_ADMIN_HOST', isa_get_admin_host() );
 
 /**
@@ -57,7 +72,7 @@ function isa_to_public_host( $value ) {
 }
 
 // Si no se pudo leer el dominio del sitio, no hacemos nada.
-if ( '' === ISA_PUBLIC_HOST ) {
+if ( '' === ISA_PUBLIC_HOST || ISA_PUBLIC_HOST === ISA_ADMIN_HOST ) {
 	return;
 }
 
@@ -108,14 +123,10 @@ function isa_is_sitemap_request() {
 	return false;
 }
 
-add_action( 'init', 'isa_start_sitemap_buffer', 0 );
-function isa_start_sitemap_buffer() {
-	if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
-		return;
-	}
-	if ( isa_is_sitemap_request() ) {
-		ob_start( 'isa_to_public_host' );
-	}
+// Idea de Luisa: iniciar la captura apenas carga el plugin (sin esperar a "init"), para que
+// el sitemap salga con el dominio público aunque se pida por el dominio del admin.
+if ( ! is_admin() && ! wp_doing_ajax() && isa_is_sitemap_request() ) {
+	ob_start( 'isa_to_public_host' );
 }
 
 // Filtros específicos de los plugins SEO, por si el sitemap se genera fuera del buffer (p. ej. caché).
