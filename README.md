@@ -6,9 +6,21 @@ The common settings for all sites in AKS.
 
 | Archivo | Qué hace |
 |---|---|
-| `wp-content/mu-plugins/isa-url-routing.php` | Filtro de enrutamiento: corrige las URLs del dominio técnico del administrador (`hi-w…`) para que el sitio público, los sitemaps XML, `robots.txt` y las URLs canónicas usen siempre el dominio público. |
+| `wp-content/plugins/isa-url-routing/` | Filtro de enrutamiento: corrige las URLs del dominio técnico del administrador (`hi-w…`) para que el sitio público, los sitemaps XML, `robots.txt` y las URLs canónicas usen siempre el dominio público. |
 
-Es un **mu-plugin** (must-use): WordPress lo carga siempre y no se puede desactivar desde el admin. Basta con copiar el archivo a `wp-content/mu-plugins/` de cada sitio.
+## Instalación desde el panel de WordPress
+
+1. Descarga [`dist/isa-url-routing.zip`](dist/isa-url-routing.zip) (botón *Download raw file* en GitHub).
+2. En WordPress: **Plugins → Añadir nuevo → Subir plugin**, selecciona el `.zip` y pulsa **Instalar ahora**.
+3. Activa el plugin.
+
+Para actualizarlo, sube el `.zip` nuevo de la misma forma y elige **Reemplazar la instalada con la subida**.
+
+Si cambias el código, regenera el `.zip`:
+
+```bash
+cd wp-content/plugins && zip -r ../../dist/isa-url-routing.zip isa-url-routing
+```
 
 ## Configuración por sitio
 

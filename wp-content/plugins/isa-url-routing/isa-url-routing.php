@@ -2,14 +2,23 @@
 /**
  * Plugin Name: ISA - Filtro de Enrutamiento Administrativo
  * Description: Corrige la discrepancia de URLs entre el sitio público (nombre-del-sitio.com) y el dominio técnico del administrador (hi-w.nombre-del-sitio.com): uploads, contenido, sitemaps XML, robots.txt y URLs canónicas. Los dominios se calculan solos a partir del dominio del sitio.
- * Version:     1.2.0
- * Author:      Alex Monroy, Luisa Fernanda Castaño Roman
- * Author URI:  https://alexmonroy.com
- * License:     GPL-2.0-or-later
+ * Version:           1.3.0
+ * Requires at least: 5.5
+ * Requires PHP:      7.0
+ * Author:            Alex Monroy, Luisa Fernanda Castaño Roman
+ * Author URI:        https://alexmonroy.com
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       isa-url-routing
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
+}
+
+// Evita un error fatal si queda otra copia cargada (p. ej. la versión anterior en mu-plugins).
+if ( function_exists( 'isa_get_site_host' ) ) {
+	return;
 }
 
 /** Prefijo del subdominio técnico del administrador. */
